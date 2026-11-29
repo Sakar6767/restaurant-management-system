@@ -33,7 +33,8 @@ class MenuItems:
             "price": self.price,
             "available": self.available,
         }
-    
+
+
 class Order:
     """Represents a customer order for a specific table."""
 
@@ -75,6 +76,7 @@ class Order:
             raise ValueError(f"Invalid status. Must be one of {valid_statuses}")
         self.status = new_status
 
+
 class Bill:
     """Represents the final receipt/bill for an order."""
 
@@ -107,4 +109,80 @@ class Bill:
         self.order.update_status("billed")
 
     def generate_receipt(self):
+        """Returns a simple receipt for the bill."""
+        subtotal = self.order.calculate_subtotal()
+        tax = self.calculate_tax()
+        total = self.calculate_total()
+
+        if self.is_paid:
+            status = "PAID"
+        else:
+            status = "UNPAID"
+
+        lines = []
+        lines.append("--- RECEIPT ---")
+        lines.append("Bill ID:")
+        lines.append(self.bill_id)
+        lines.append("Table:")
+        lines.append(self.order.table_number)
+        lines.append("Items:")
+
+        for item, qty in self.order.items.items():
+            line_total = item.price * qty
+            lines.append(item.name)
+            lines.append(qty)
+            lines.append(line_total)
+
+        lines.append("Subtotal in euros:")
+        lines.append(subtotal)
+        lines.append("Discount in euros:")
+        lines.append(self.discount)
+        lines.append("Tax in euros:")
+        lines.append(tax)
+        lines.append("Total in euros:")
+        lines.append(total)
+        lines.append("Status:")
+        lines.append(status) 
+
+        text = ""
+        for line in lines:
+            text = text + f"{line}\n"
+        return text
+
+class Restaurant:
+    """Main class managing menu, orders, and bills."""
+
+    def __init__(self, name):
+        self.name = name
+        self.menu = {}   # item_id: MenuItem
+        self.orders = {} # order_id: Order
+        self.bills = {}  # bill_id: Bill
+
+    def add_menu_item(self, item):
+        """Adds a new item to the restaurant menu."""
+        self.menu[item.item_id] = item
+
+    def get_menu_item(self, item_id):
+        """Fetch a menu item by ID."""
+        if item_id not in self.menu:
+            raise ValueError(f"Menu item '{item_id}' not found.")
+        return self.menu[item_id]
+
+    def create_order(self, order_id, table_number):
+        """Create and register a new customer order."""
+        if order_id in self.orders:
+            raise ValueError(f"Order ID '{order_id}' already exists.")
+        new_order = Order(order_id, table_number)
+        self.orders[order_id] = new_order
+        return new_order
+
+    def generate_bill_for_order(self, bill_id, order_id, discount = 0):
+        """Generates and stores a bill for an existing order."""
+        if order_id not in self.orders:
+            raise ValueError(f"Order '{order_id}' not found.")
+        order = self.orders[order_id]
+        bill = Bill(bill_id, order, discount = discount)
+        self.bills[bill_id] = bill
+        return bill       
+
         
