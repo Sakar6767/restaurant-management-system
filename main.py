@@ -29,7 +29,7 @@ def print_menu(menu_dict):
                 status = "Available"
             else:
                 status = "Not Available"
-            print(item.name)
+            print(f"[{item.item_id}] {item.name}")
             print("Category:", item.category)
             print("Price in euros:", item.price)
             print("Status:", status)
@@ -49,16 +49,33 @@ def main():
     print("Welcome to", restaurant.name)
     print_menu(restaurant.menu)
 
-    order = Order(1, 1)
-    first_item = restaurant.get_menu_item(1)
-    if first_item is not None:
-        order.add_item(first_item, 2)
+    table_number = int(input("Enter table number: "))
+    order = Order(1, table_number)
+
+    while True:
+        item_id = int(input("Enter item ID to add (0 to finish): "))
+        if item_id == 0:
+            break
+
+        menu_item = restaurant.get_menu_item(item_id)
+        if menu_item is None:
+            print("Item not found.")
+        elif not menu_item.available:
+            print("Item is not available.")
+        else:
+            quantity = int(input("Enter quantity: "))
+            if quantity > 0:
+                order.add_item(menu_item, quantity)
+                print("Added", quantity, "x", menu_item.name)
+            else:
+                print("Quantity must be greater than 0.")
 
     bill = Bill(101, order)
-    bill.mark_as_paid()
+    paid = input("Mark bill as paid? (y/n): ").lower()
+    if paid == "y":
+        bill.mark_as_paid()
 
     receipt = bill.generate_receipt()
     print(receipt)
 
 main()
-
