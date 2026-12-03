@@ -48,12 +48,29 @@ def main():
 
     print("Welcome to", restaurant.name)
     print_menu(restaurant.menu)
+    
+    while True:
+        try:
+            table_number = int(input("Enter table number: "))
+            if table_number <= 0:
+                print("Table number must be greater than 0.")
+                continue
+            break
+        except ValueError:
+            print("Invalid input. Please enter a valid number for the table.")
 
-    table_number = int(input("Enter table number: "))
     order = Order(1, table_number)
 
     while True:
-        item_id = int(input("Enter item ID to add (0 to finish): "))
+        try:
+            item_id = int(input("Enter item ID to add (0 to finish): "))
+            if item_id < 0:
+                print("Item ID cannot be negative.")
+                continue
+        except ValueError:
+            print("Invalid input. Please enter a valid number for the item ID.")
+            continue
+
         if item_id == 0:
             break
 
@@ -63,19 +80,30 @@ def main():
         elif not menu_item.available:
             print("Item is not available.")
         else:
-            quantity = int(input("Enter quantity: "))
-            if quantity > 0:
-                order.add_item(menu_item, quantity)
-                print("Added", quantity, "x", menu_item.name)
-            else:
-                print("Quantity must be greater than 0.")
+            while True:
+                try:
+                    quantity = int(input("Enter quantity: "))
+                    if quantity <= 0:
+                        print("Quantity must be greater than 0.")
+                        continue
+                    break
+                except ValueError:
+                    print("Invalid input. Please enter a valid number for the quantity.")
+
+            order.add_item(menu_item, quantity)
+            print("Added", quantity, "x", menu_item.name)
 
     bill = Bill(101, order)
-    paid = input("Mark bill as paid? (y/n): ").lower()
-    if paid == "y":
-        bill.mark_as_paid()
+    while True:
+        paid = input("Mark bill as paid? (y/n): ").lower()
+        if paid in ("y", "n"):
+            if paid == "y":
+                bill.mark_as_paid()
+            break
+        print("Please enter 'y' or 'n'.")
 
     receipt = bill.generate_receipt()
     print(receipt)
 
-main()
+if __name__ == "__main__":
+    main()
