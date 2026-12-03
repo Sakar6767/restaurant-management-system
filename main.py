@@ -73,8 +73,13 @@ def main():
 
         if item_id == 0:
             break
-
-        menu_item = restaurant.get_menu_item(item_id)
+        
+        try:
+            menu_item = restaurant.get_menu_item(item_id)
+        except ValueError:
+            print("Item not found.")
+            continue
+        
         if menu_item is None:
             print("Item not found.")
         elif not menu_item.available:
