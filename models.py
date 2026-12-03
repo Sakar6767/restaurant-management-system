@@ -121,28 +121,19 @@ class Bill:
 
         lines = []
         lines.append("--- RECEIPT ---")
-        lines.append("Bill ID:")
-        lines.append(self.bill_id)
-        lines.append("Table:")
-        lines.append(self.order.table_number)
+        lines.append(f"Bill ID: {self.bill_id}")
+        lines.append(f"Table: {self.order.table_number}")
         lines.append("Items:")
 
         for item, qty in self.order.items.items():
             line_total = item.price * qty
-            lines.append(item.name)
-            lines.append(qty)
-            lines.append(line_total)
+            lines.append(f"  {qty} x {item.name} - €{line_total:.2f}")
 
-        lines.append("Subtotal in euros:")
-        lines.append(subtotal)
-        lines.append("Discount in euros:")
-        lines.append(self.discount)
-        lines.append("Tax in euros:")
-        lines.append(tax)
-        lines.append("Total in euros:")
-        lines.append(total)
-        lines.append("Status:")
-        lines.append(status) 
+        lines.append(f"Subtotal: €{subtotal:.2f}")
+        lines.append(f"Discount: €{self.discount:.2f}")
+        lines.append(f"Tax: €{tax:.2f}")
+        lines.append(f"Total: €{total:.2f}")
+        lines.append(f"Status: {status}")
 
         text = ""
         for line in lines:
